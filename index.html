@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>また、中学校で。</title>
+    <style>
+        :root {
+            --sakura-pink: #fff0f3;
+            --accent-color: #d88a9a;
+            --text-color: #4a4a4a;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            font-family: "YuMincho", "Hiragino Mincho ProN", serif;
+            background: linear-gradient(135deg, #fff5f6 0%, #ffdae0 100%);
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* 桜吹雪 */
+        .sakura {
+            position: absolute; background-color: #fff; border-radius: 100% 0 100% 0;
+            opacity: 0.5; animation: fall linear infinite; pointer-events: none;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .card {
+            position: relative; z-index: 10;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            padding: 50px 40px; border-radius: 8px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            text-align: center; max-width: 500px; width: 85%;
+            border-top: 4px solid var(--accent-color);
+        }
+
+        h2 { font-weight: normal; letter-spacing: 0.2em; color: var(--accent-color); margin-bottom: 30px; }
+
+        input[type="password"] {
+            background: transparent; border: none; border-bottom: 1px solid var(--accent-color);
+            padding: 10px; width: 200px; text-align: center; font-size: 1rem; outline: none; margin-bottom: 20px;
+        }
+
+        .btn {
+            background: none; border: 1px solid var(--accent-color); color: var(--accent-color);
+            padding: 10px 30px; cursor: pointer; transition: all 0.4s; letter-spacing: 0.1em; border-radius: 20px;
+        }
+        .btn:hover { background: var(--accent-color); color: white; }
+
+        .hidden { display: none; }
+
+        #message-text {
+            font-size: 1.1rem; line-height: 2.8; text-align: center; color: var(--text-color); margin: 20px 0;
+        }
+        .msg-line { display: block; opacity: 0; transform: translateY(15px); animation: reveal 2s forwards; }
+        .delay-1 { animation-delay: 0.5s; }
+        .delay-2 { animation-delay: 3.5s; }
+        .delay-3 { animation-delay: 7s; }
+        .delay-4 { animation-delay: 10s; font-size: 1.3rem; color: var(--accent-color); margin-top: 15px; font-weight: bold; }
+
+        @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+
+        .admin-link {
+            display: block; font-size: 0.7rem; color: #ccc; cursor: pointer; 
+            margin-top: 40px; border: none; background: none; width: 100%; text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<script>
+    for (let i = 0; i < 30; i++) {
+        let sakura = document.createElement('div');
+        sakura.className = 'sakura';
+        sakura.style.left = Math.random() * 100 + 'vw';
+        sakura.style.width = sakura.style.height = Math.random() * 10 + 6 + 'px';
+        sakura.style.animationDuration = Math.random() * 5 + 5 + 's';
+        sakura.style.animationDelay = Math.random() * 5 + 's';
+        document.body.appendChild(sakura);
+    }
+</script>
+
+<div class="card">
+    <div id="login-section">
+        <h2>扉を開ける</h2>
+        <input type="password" id="passInput" placeholder="Password">
+        <br>
+        <button class="btn" onclick="checkPassword()">ENTER</button>
+    </div>
+    
+    <div id="content-section" class="hidden">
+        <h2 style="font-size: 1.4rem;">ご卒業、おめでとうございます</h2>
+        <div id="message-text">
+            <span class="msg-line delay-1">卒業おめでとうございます。</span>
+            <span class="msg-line delay-2">このメンバー、この先生といられるのも最後です。<br>1分1秒を大切にしていきましょう。</span>
+            <span class="msg-line delay-3">お世話になった先生方に、感謝を伝えましょう。</span>
+            <span class="msg-line delay-4">それではまた、中学校で。</span>
+        </div>
+    </div>
+
+    <div id="expired-section" class="hidden">
+        <h2 style="color:#bbb">Memories...</h2>
+        <p style="font-size: 0.8rem; color: #999;">この場所は、役割を終えました。</p>
+    </div>
+
+    <button class="admin-link" onclick="adminMenu()">settings</button>
+</div>
+
+<script>
+    const EXPIRY_TIME = new Date('2026/03/18 00:00:00').getTime();
+
+    // 現在時刻を取得する関数（カスタム時刻が保存されていればそれを優先）
+    function getNowTime() {
+        const customTime = localStorage.getItem('customTime');
+        return customTime ? parseInt(customTime) : new Date().getTime();
+    }
+
+    function checkPassword() {
+        const pass = document.getElementById('passInput').value;
+        const isExtended = localStorage.getItem('isExtended') === 'true';
+        const now = getNowTime();
+
+        if (pass === 'sotugyou') {
+            if (now < EXPIRY_TIME || isExtended) {
+                showContent();
+            } else {
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('expired-section').classList.remove('hidden');
+            }
+        } else {
+            alert('パスワードが違います');
+        }
+    }
+
+    function showContent() {
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('expired-section').classList.add('hidden');
+        document.getElementById('content-section').classList.remove('hidden');
+    }
+
+    function adminMenu() {
+        const cmd = prompt('パスワードを入力してください');
+        
+        if (!cmd) return;
+
+        if (cmd === 'enchou') {
+            localStorage.setItem('isExtended', 'true');
+            alert('無期限モードを有効にしました。');
+            location.reload();
+
+        } else if (cmd.startsWith('timeset ')) {
+            const t = cmd.replace('timeset ', '').split('-');
+            // yy-mm-dd-hh-mm-ss -> 20yy/mm/dd hh:mm:ss
+            const dateStr = `20${t[0]}/${t[1]}/${t[2]} ${t[3]}:${t[4]}:${t[5]}`;
+            const mockTime = new Date(dateStr).getTime();
+            
+            if (isNaN(mockTime)) {
+                alert('形式が正しくありません (例: timeset 26-03-15-12-00-00)');
+            } else {
+                localStorage.setItem('customTime', mockTime);
+                alert('システム時刻を変更しました:\n' + dateStr);
+                location.reload();
+            }
+
+        } else if (cmd === 'reset') {
+            localStorage.removeItem('isExtended');
+            localStorage.removeItem('customTime');
+            alert('全ての設定（無期限・カスタム時刻）をリセットしました。');
+            location.reload();
+        } else {
+            alert('無効なコマンドです。');
+        }
+    }
+</script>
+
+</body>
+</html>
